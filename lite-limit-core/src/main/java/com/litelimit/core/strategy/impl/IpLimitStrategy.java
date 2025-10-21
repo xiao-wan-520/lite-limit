@@ -1,15 +1,12 @@
 package com.litelimit.core.strategy.impl;
 
 import com.litelimit.core.limit.annotation.LiteLimit;
+import com.litelimit.core.service.loader.LuaScriptLoader;
 import com.litelimit.core.strategy.LimitMethod;
 import com.litelimit.core.strategy.LimitStrategy;
-import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.DefaultRedisScript;
-import org.springframework.scripting.support.ResourceScriptSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -24,15 +21,9 @@ import java.util.List;
 public class IpLimitStrategy implements LimitStrategy {
 
     private final StringRedisTemplate stringRedisTemplate;
+    private final LuaScriptLoader luaScriptLoader;
 
-    private final DefaultRedisScript<Boolean> script = new DefaultRedisScript<>();
 
-    @PostConstruct
-    public void init(){
-        ClassPathResource resource = new ClassPathResource("lua/fixedWindow.lua");
-        script.setScriptSource(new ResourceScriptSource(resource));
-        script.setResultType(Boolean.class);
-    }
 
     @Override
     public LimitMethod getLimitMethod() {
@@ -47,8 +38,8 @@ public class IpLimitStrategy implements LimitStrategy {
         } else {
             key = limit.group() + ":" + getClientIp();
         }
-
-        return stringRedisTemplate.execute(script, List.of(key), 10, 60);
+        return stringRedisTemplate.execute(luaScriptLoader.getHasRedisScript(),
+                List.of(key), 10, 60);
     }
 
     private String getClientIp() {
