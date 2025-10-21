@@ -2,6 +2,7 @@ package com.litelimit.core.service.aop;
 
 import com.litelimit.core.limit.LiteLimitProps;
 import com.litelimit.core.limit.annotation.LiteLimit;
+import com.litelimit.core.service.exception.LiteLimitException;
 import com.litelimit.core.strategy.LimitStrategyManager;
 import lombok.AllArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -12,16 +13,14 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.io.IOException;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
  * 切面类
  */
 @Aspect
 @Component
+@SuppressWarnings("ConstantConditions")
 @AllArgsConstructor
 public class LiteLimitAspect {
 
@@ -41,15 +40,15 @@ public class LiteLimitAspect {
     public void classPointcut(){}
 
     // 方法上的注解，并且有@RequestMapping/@GetMapping等
-    @Pointcut("(within(@org.springframework.stereotype.Controller *) || " +
-            "within(@org.springframework.web.bind.annotation.RestController *)) && " +
-            "@annotation(com.litelimit.core.limit.annotation.LiteLimit) && " +
+    @Pointcut("((within(@org.springframework.stereotype.Controller *) || " +
+            "within(@org.springframework.web.bind.annotation.RestController *))) && " +
+            "(@annotation(com.litelimit.core.limit.annotation.LiteLimit) && " +
             "@annotation(org.springframework.web.bind.annotation.RequestMapping) || " +
             "@annotation(org.springframework.web.bind.annotation.GetMapping) || " +
             "@annotation(org.springframework.web.bind.annotation.PostMapping) || " +
             "@annotation(org.springframework.web.bind.annotation.PutMapping) || " +
             "@annotation(org.springframework.web.bind.annotation.DeleteMapping) || " +
-            "@annotation(org.springframework.web.bind.annotation.PatchMapping) && " +
+            "@annotation(org.springframework.web.bind.annotation.PatchMapping)) && " +
             "execution(public * *(..))")
     public void methodPointcut(){}
 
@@ -61,11 +60,8 @@ public class LiteLimitAspect {
             return pjp.proceed();   // 没注解直接放行
         }
 
-        // 构造唯一 key：类名+方法名
-        String key = pjp.getSignature().toShortString();
-
-        if (!limitStrategyManager.tryAcquire(key, limit)) {
-            return handleReject(limit);
+        if (!limitStrategyManager.tryAcquire(limit)) {
+            handleReject(limit);
         }
 
         return pjp.proceed();
@@ -75,6 +71,10 @@ public class LiteLimitAspect {
     private LiteLimit findLiteLimit(ProceedingJoinPoint pjp) {
         MethodSignature ms = (MethodSignature) pjp.getSignature();
         // 1. 先查方法
+        RequestMapping requestMapping = AnnotationUtils.findAnnotation(ms.getMethod(), RequestMapping.class);
+        if (requestMapping == null){
+            return null;
+        }
         LiteLimit methodAnno = AnnotationUtils.findAnnotation(ms.getMethod(), LiteLimit.class);
         if (methodAnno != null) {
             return methodAnno;
@@ -83,19 +83,8 @@ public class LiteLimitAspect {
         return AnnotatedElementUtils.findMergedAnnotation(ms.getDeclaringType(), LiteLimit.class);
     }
 
-    /* 拒绝请求时的处理：直接返回 429 */
-    private Object handleReject(LiteLimit limit) throws IOException {
-        ServletRequestAttributes attrs =
-                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-//        if (attrs != null) {
-//            HttpServletResponse resp = attrs.getResponse();
-//            if (resp != null) {
-//                resp.setStatus(HttpServletResponse.SC_TOO_MANY_REQUESTS);
-//                resp.setContentType("text/plain;charset=UTF-8");
-//                resp.getWriter().write(limit.message());
-//            }
-//        }
-        // 这里也可以抛自定义异常，由 @ControllerAdvice 统一封装
-        return null;
+    // 抛出异常，由调用方使用@ControllerAdvice同一处理
+    private void handleReject(LiteLimit limit) {
+        throw new LiteLimitException("请求繁忙，请稍后再试！");
     }
 }

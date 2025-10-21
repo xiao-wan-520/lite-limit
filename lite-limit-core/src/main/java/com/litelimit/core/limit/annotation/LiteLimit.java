@@ -21,6 +21,10 @@ public @interface LiteLimit {
     @AliasFor("value")
     LimitMethod strategy() default  LimitMethod.LIMIT_IP;    // 限流策略
 
+    String key() default "";              // 当限流策略为custom时必须指定key值，否则报错
+
+    String group()  default "";           // 限流分组，实现批量管理
+
     int period() default 1;               // 周期值
 
     TimeUnit unit() default TimeUnit.SECONDS;     // 周期单位

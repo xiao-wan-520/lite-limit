@@ -21,7 +21,7 @@ public class LimitStrategyManager {
         );
     }
 
-    public boolean tryAcquire(String key, LiteLimit limit) {
-        return false;
+    public boolean tryAcquire(LiteLimit limit) {
+        return strategyMap.get(limit.strategy()).tryAcquire(limit);
     }
 }

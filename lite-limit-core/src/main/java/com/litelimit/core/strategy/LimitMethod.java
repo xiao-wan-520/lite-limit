@@ -10,7 +10,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum LimitMethod {
 
-    LIMIT_IP("ip");               // 根据ip限流
+    LIMIT_IP("ip"),               // 根据ip限流
+    CUSTOM("custom");             // 自定义key
 
     private final String method;
 }
