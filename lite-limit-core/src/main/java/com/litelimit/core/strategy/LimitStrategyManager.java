@@ -1,7 +1,7 @@
 package com.litelimit.core.strategy;
 
 import com.litelimit.core.limit.annotation.LiteLimit;
-import org.springframework.stereotype.Component;
+import com.litelimit.core.service.log.LiteLimitLog;
 
 import java.util.HashMap;
 import java.util.List;
@@ -10,7 +10,6 @@ import java.util.Map;
 /**
  * 策略管理器
  */
-@Component
 public class LimitStrategyManager {
 
     private final Map<LimitMethod, LimitStrategy> strategyMap = new HashMap<>();
@@ -19,6 +18,7 @@ public class LimitStrategyManager {
         strategies.forEach(
                 strategy -> strategyMap.put(strategy.getLimitMethod(), strategy)
         );
+        LiteLimitLog.log.debug("策略初始化成功：" + strategies);
     }
 
     public boolean tryAcquire(LiteLimit limit) {

@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 import java.util.concurrent.TimeUnit;
 
@@ -13,7 +12,6 @@ import java.util.concurrent.TimeUnit;
  * 基本配置
  */
 @Data
-@Component          // 后期删除
 @ConfigurationProperties(prefix = "lite-limit")
 public class LiteLimitProps {
     private boolean enable = true;         // 是否开启

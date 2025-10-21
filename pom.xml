@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.acu</groupId>
+    <groupId>com.lite.limit</groupId>
     <artifactId>lite-limit-parent</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
@@ -28,17 +28,17 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>com.acu</groupId>
+                <groupId>com.lite.limit</groupId>
                 <artifactId>lite-limit</artifactId>
                 <version>${lite-limit-version}</version>
             </dependency>
             <dependency>
-                <groupId>com.acu</groupId>
+                <groupId>com.lite.limit</groupId>
                 <artifactId>lite-limit-autoconfigure</artifactId>
                 <version>${lite-limit-version}</version>
             </dependency>
             <dependency>
-                <groupId>com.acu</groupId>
+                <groupId>com.lite.limit</groupId>
                 <artifactId>lite-limit-core</artifactId>
                 <version>${lite-limit-version}</version>
             </dependency>
@@ -61,7 +61,6 @@
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok</artifactId>
                 <version>${lombok.version}</version>
-                <scope>annotationProcessor</scope>
                 <optional>false</optional>
             </dependency>
             <dependency>

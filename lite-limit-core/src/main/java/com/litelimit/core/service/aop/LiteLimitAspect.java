@@ -12,14 +12,12 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.AnnotationUtils;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
  * 切面类
  */
 @Aspect
-@Component
 @SuppressWarnings("ConstantConditions")
 @AllArgsConstructor
 public class LiteLimitAspect {

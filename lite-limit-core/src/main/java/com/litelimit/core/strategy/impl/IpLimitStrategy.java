@@ -2,12 +2,12 @@ package com.litelimit.core.strategy.impl;
 
 import com.litelimit.core.limit.annotation.LiteLimit;
 import com.litelimit.core.service.loader.LuaScriptLoader;
+import com.litelimit.core.service.log.LiteLimitLog;
 import com.litelimit.core.strategy.LimitMethod;
 import com.litelimit.core.strategy.LimitStrategy;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -16,7 +16,6 @@ import java.util.List;
 /**
  * 根据ip限流
  */
-@Component
 @AllArgsConstructor
 public class IpLimitStrategy implements LimitStrategy {
 
@@ -38,8 +37,16 @@ public class IpLimitStrategy implements LimitStrategy {
         } else {
             key = limit.group() + ":" + getClientIp();
         }
-        return stringRedisTemplate.execute(luaScriptLoader.getHasRedisScript(),
-                List.of(key), 10, 60);
+        long seconds = limit.unit().toSeconds(limit.period());
+        long periodSe = seconds == 0 ? 1 : seconds;
+        Boolean execute = stringRedisTemplate.execute(luaScriptLoader.getScript(),
+                List.of(key), String.valueOf(limit.max()), String.valueOf(periodSe));
+        if (execute){
+            return true;
+        } else {
+            LiteLimitLog.log.error(key + "被限流");
+            return false;
+        }
     }
 
     private String getClientIp() {
