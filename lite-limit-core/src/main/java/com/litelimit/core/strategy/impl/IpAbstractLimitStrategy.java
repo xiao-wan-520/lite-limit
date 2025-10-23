@@ -2,27 +2,21 @@ package com.litelimit.core.strategy.impl;
 
 import com.litelimit.core.limit.annotation.LiteLimit;
 import com.litelimit.core.service.loader.LuaScriptLoader;
-import com.litelimit.core.service.log.LiteLimitLog;
-import com.litelimit.core.strategy.LimitMethod;
-import com.litelimit.core.strategy.LimitStrategy;
+import com.litelimit.core.strategy.core.AbstractLimitStrategy;
+import com.litelimit.core.strategy.core.LimitMethod;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.AllArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import java.util.List;
-
 /**
  * 根据ip限流
  */
-@AllArgsConstructor
-public class IpLimitStrategy implements LimitStrategy {
+public class IpAbstractLimitStrategy extends AbstractLimitStrategy {
 
-    private final StringRedisTemplate stringRedisTemplate;
-    private final LuaScriptLoader luaScriptLoader;
-
-
+    public IpAbstractLimitStrategy(StringRedisTemplate stringRedisTemplate, LuaScriptLoader luaScriptLoader) {
+        super(stringRedisTemplate, luaScriptLoader);
+    }
 
     @Override
     public LimitMethod getLimitMethod() {
@@ -31,22 +25,13 @@ public class IpLimitStrategy implements LimitStrategy {
 
     @Override
     public boolean tryAcquire(LiteLimit limit) {
-        String key;
-        if ("".equals(limit.group())){
-            key = getClientIp();
+        String key = super.keyPrefix;
+        if ("".equals(limit.group())) {
+            key += getClientIp();
         } else {
-            key = limit.group() + ":" + getClientIp();
+            key += (limit.group() + ":" + getClientIp());
         }
-        long seconds = limit.unit().toSeconds(limit.period());
-        long periodSe = seconds == 0 ? 1 : seconds;
-        Boolean execute = stringRedisTemplate.execute(luaScriptLoader.getScript(),
-                List.of(key), String.valueOf(limit.max()), String.valueOf(periodSe));
-        if (execute){
-            return true;
-        } else {
-            LiteLimitLog.log.error(key + "被限流");
-            return false;
-        }
+        return super.doLimit(limit, key);
     }
 
     private String getClientIp() {

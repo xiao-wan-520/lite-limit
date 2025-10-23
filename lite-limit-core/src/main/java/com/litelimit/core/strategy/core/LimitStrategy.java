@@ -1,10 +1,7 @@
-package com.litelimit.core.strategy;
+package com.litelimit.core.strategy.core;
 
 import com.litelimit.core.limit.annotation.LiteLimit;
 
-/**
- * 限流策略接口
- */
 public interface LimitStrategy {
 
     LimitMethod getLimitMethod();

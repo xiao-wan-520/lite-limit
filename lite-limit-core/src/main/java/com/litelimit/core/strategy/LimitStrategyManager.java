@@ -2,6 +2,8 @@ package com.litelimit.core.strategy;
 
 import com.litelimit.core.limit.annotation.LiteLimit;
 import com.litelimit.core.service.log.LiteLimitLog;
+import com.litelimit.core.strategy.core.AbstractLimitStrategy;
+import com.litelimit.core.strategy.core.LimitMethod;
 
 import java.util.HashMap;
 import java.util.List;
@@ -12,9 +14,9 @@ import java.util.Map;
  */
 public class LimitStrategyManager {
 
-    private final Map<LimitMethod, LimitStrategy> strategyMap = new HashMap<>();
+    private final Map<LimitMethod, AbstractLimitStrategy> strategyMap = new HashMap<>();
 
-    public LimitStrategyManager(List<LimitStrategy> strategies){
+    public LimitStrategyManager(List<AbstractLimitStrategy> strategies){
         strategies.forEach(
                 strategy -> strategyMap.put(strategy.getLimitMethod(), strategy)
         );
@@ -22,6 +24,9 @@ public class LimitStrategyManager {
     }
 
     public boolean tryAcquire(LiteLimit limit) {
+        if (limit.strategy().equals(LimitMethod.CUSTOM)){
+            // TODO
+        }
         return strategyMap.get(limit.strategy()).tryAcquire(limit);
     }
 }

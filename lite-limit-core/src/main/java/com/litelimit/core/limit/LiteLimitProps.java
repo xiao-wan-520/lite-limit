@@ -1,6 +1,6 @@
 package com.litelimit.core.limit;
 
-import com.litelimit.core.strategy.LimitMethod;
+import com.litelimit.core.strategy.core.LimitMethod;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

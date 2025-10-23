@@ -1,9 +1,9 @@
 package com.litelimit.autoconfigure.configure;
 
 import com.litelimit.core.service.loader.LuaScriptLoader;
-import com.litelimit.core.strategy.LimitStrategy;
+import com.litelimit.core.strategy.core.AbstractLimitStrategy;
 import com.litelimit.core.strategy.LimitStrategyManager;
-import com.litelimit.core.strategy.impl.IpLimitStrategy;
+import com.litelimit.core.strategy.impl.IpAbstractLimitStrategy;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -23,14 +23,14 @@ public class StrategyConfiguration {
     private final LuaScriptLoader luaScriptLoader;
 
     @Bean
-    @ConditionalOnMissingBean(IpLimitStrategy.class)
-    public IpLimitStrategy ipLimitStrategy(){
-        return new IpLimitStrategy(stringRedisTemplate, luaScriptLoader);
+    @ConditionalOnMissingBean(IpAbstractLimitStrategy.class)
+    public IpAbstractLimitStrategy ipLimitStrategy(){
+        return new IpAbstractLimitStrategy(stringRedisTemplate, luaScriptLoader);
     }
 
     @Bean
     @ConditionalOnMissingBean(LimitStrategyManager.class)
-    public LimitStrategyManager limitStrategyManager(List<LimitStrategy> limitStrategies){
+    public LimitStrategyManager limitStrategyManager(List<AbstractLimitStrategy> limitStrategies){
         return new LimitStrategyManager(limitStrategies);
     }
 }

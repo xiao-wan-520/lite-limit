@@ -1,7 +1,7 @@
 package com.litelimit.core.limit.annotation;
 
 
-import com.litelimit.core.strategy.LimitMethod;
+import com.litelimit.core.strategy.core.LimitMethod;
 import org.springframework.core.annotation.AliasFor;
 
 import java.lang.annotation.*;

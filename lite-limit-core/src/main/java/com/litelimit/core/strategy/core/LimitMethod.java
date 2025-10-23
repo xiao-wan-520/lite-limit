@@ -1,4 +1,4 @@
-package com.litelimit.core.strategy;
+package com.litelimit.core.strategy.core;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
